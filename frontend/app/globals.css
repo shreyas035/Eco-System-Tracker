@@ -1,0 +1,376 @@
+﻿@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 114 28% 6%;
+  --foreground: 48 40% 94%;
+  --card: 146 34% 10%;
+  --card-foreground: 48 40% 94%;
+  --popover: 146 34% 10%;
+  --popover-foreground: 48 40% 94%;
+  --primary: 146 41% 30%;
+  --primary-foreground: 48 40% 94%;
+  --secondary: 146 25% 18%;
+  --secondary-foreground: 48 40% 94%;
+  --muted: 146 18% 16%;
+  --muted-foreground: 120 9% 72%;
+  --accent: 146 41% 52%;
+  --accent-foreground: 146 45% 8%;
+  --destructive: 355 78% 56%;
+  --border: 146 23% 22%;
+  --input: 146 23% 18%;
+  --ring: 146 41% 52%;
+}
+
+.dark {
+  --background: 114 28% 4%;
+  --foreground: 48 30% 95%;
+  --card: 146 32% 9%;
+  --card-foreground: 48 30% 95%;
+  --popover: 146 32% 9%;
+  --popover-foreground: 48 30% 95%;
+  --primary: 146 41% 45%;
+  --primary-foreground: 140 40% 8%;
+  --secondary: 146 22% 16%;
+  --secondary-foreground: 48 30% 95%;
+  --muted: 146 20% 14%;
+  --muted-foreground: 120 10% 72%;
+  --accent: 146 48% 56%;
+  --accent-foreground: 140 40% 8%;
+  --destructive: 355 78% 56%;
+  --border: 146 22% 18%;
+  --input: 146 22% 18%;
+  --ring: 146 48% 56%;
+}
+
+* {
+  @apply border-border;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-background text-foreground font-body antialiased;
+  background-image: radial-gradient(circle at 15% 20%, rgba(82, 183, 136, 0.15), transparent 20%), radial-gradient(circle at 80% 10%, rgba(158, 240, 195, 0.12), transparent 20%), linear-gradient(180deg, rgba(8,17,11,1), rgba(16,23,18,1));
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M20 4c-5 1-10 5-12 11-1 4 1 8 4 9 3 1 7 0 9-4 3-5 2-11-1-16z' fill='%2352B788' stroke='%23dff9ea' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M9 18c3-1 6-4 8-8' stroke='%23dff9ea' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") 4 2, auto;
+}
+
+a, button, [role='button'], input, textarea, select {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M20 4c-5 1-10 5-12 11-1 4 1 8 4 9 3 1 7 0 9-4 3-5 2-11-1-16z' fill='%239EF0C3' stroke='%23ffffff' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M9 18c3-1 6-4 8-8' stroke='%23ffffff' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") 4 2, pointer;
+}
+
+.glass-panel {
+  @apply border border-white/10 bg-white/5 backdrop-blur-2xl shadow-glass;
+}
+
+.glass-button {
+  background: linear-gradient(135deg, rgba(82, 183, 136, 0.3), rgba(255,255,255,0.08));
+  border: 1px solid rgba(255,255,255,0.14);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255,255,255,0.12);
+  backdrop-filter: blur(22px);
+  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
+.glass-button:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(135deg, rgba(82, 183, 136, 0.42), rgba(255,255,255,0.12));
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255,255,255,0.12);
+}
+
+.card-tilt {
+  transform: perspective(1200px) rotateX(6deg) rotateY(-8deg);
+  transform-style: preserve-3d;
+}
+
+.card-tilt-reverse {
+  transform: perspective(1200px) rotateX(7deg) rotateY(8deg);
+  transform-style: preserve-3d;
+}
+
+.grid-3d {
+  background-image: linear-gradient(rgba(82, 183, 136, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(82, 183, 136, 0.08) 1px, transparent 1px);
+  background-size: 40px 40px;
+  transform: perspective(900px) rotateX(70deg) scale(1.6);
+  transform-origin: top center;
+}
+
+.hero-word {
+  letter-spacing: -0.06em;
+}
+
+.earth-stage {
+  align-items: center;
+  justify-content: center;
+  width: clamp(6rem, 11vw, 8.5rem);
+  height: clamp(6rem, 11vw, 8.5rem);
+  perspective: 1200px;
+}
+
+.earth-core {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: earthFloat 6s ease-in-out infinite;
+}
+
+.earth-halo,
+.earth-ring,
+.earth-planet,
+.earth-shine,
+.earth-clean,
+.earth-pollution {
+  position: absolute;
+  inset: 0;
+}
+
+.earth-halo {
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(82,183,136,0.32), transparent 62%);
+  filter: blur(10px);
+  transform: translateZ(-50px) scale(1.28);
+}
+
+.earth-ring {
+  inset: 16%;
+  border-radius: 999px;
+  border: 1px solid rgba(173, 255, 224, 0.4);
+  transform: rotateX(74deg) rotateZ(18deg) scale(1.35);
+  animation: ringSpin 12s linear infinite;
+}
+
+.earth-planet {
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 35% 35%, rgba(255,255,255,0.55), transparent 22%),
+    linear-gradient(180deg, rgba(19, 120, 205, 0.98), rgba(9, 57, 95, 0.95));
+  box-shadow: inset -14px -18px 30px rgba(6, 15, 18, 0.6), inset 10px 12px 24px rgba(164, 246, 255, 0.18), 0 32px 60px rgba(0,0,0,0.34);
+  animation: earthSpin 14s linear infinite;
+  overflow: hidden;
+}
+
+.earth-clean {
+  border-radius: 45% 55% 54% 46% / 37% 43% 57% 63%;
+  background: radial-gradient(circle at 40% 40%, rgba(98, 213, 154, 0.95), rgba(37, 125, 84, 0.98));
+  clip-path: polygon(14% 52%, 26% 34%, 44% 24%, 59% 34%, 62% 52%, 48% 66%, 28% 66%);
+  transform: translate(9%, 2%) rotate(-11deg);
+  filter: drop-shadow(0 0 10px rgba(113, 241, 180, 0.16));
+}
+
+.earth-pollution {
+  background:
+    radial-gradient(circle at 70% 30%, rgba(145, 145, 145, 0.9), transparent 14%),
+    radial-gradient(circle at 62% 34%, rgba(60, 60, 60, 0.9), transparent 18%),
+    radial-gradient(circle at 66% 50%, rgba(255, 116, 58, 0.78), transparent 19%);
+  mix-blend-mode: screen;
+  animation: pollutionPulse 8s ease-in-out infinite;
+}
+
+.earth-shine {
+  border-radius: 999px;
+  background: linear-gradient(120deg, rgba(255,255,255,0.35), transparent 42%, transparent 60%, rgba(255,255,255,0.08) 75%);
+  transform: translateX(-10%) rotate(18deg);
+}
+
+.hero-pollution-track {
+  position: relative;
+  min-height: 240px;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(37, 87, 68, 0.88), rgba(7, 18, 12, 0.92)),
+    radial-gradient(circle at 50% 0%, rgba(255,255,255,0.08), transparent 30%);
+}
+
+.hero-sun {
+  position: absolute;
+  top: 18px;
+  left: 24px;
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255, 241, 176, 0.95), rgba(255, 173, 84, 0.85));
+  box-shadow: 0 0 40px rgba(255, 210, 109, 0.35);
+  animation: sunDim 8s ease-in-out infinite;
+}
+
+.hero-land,
+.hero-factory,
+.hero-wind-turbine,
+.hero-smog {
+  position: absolute;
+}
+
+.hero-land-clean {
+  inset: auto -8% 0 -8%;
+  height: 44%;
+  background: linear-gradient(180deg, rgba(53, 143, 98, 0.98), rgba(20, 66, 40, 0.98));
+  clip-path: polygon(0 55%, 10% 40%, 18% 48%, 28% 28%, 40% 44%, 58% 20%, 72% 44%, 84% 32%, 100% 55%, 100% 100%, 0 100%);
+  animation: landBreath 8s ease-in-out infinite;
+}
+
+.hero-land-polluted {
+  inset: auto -8% 0 -8%;
+  height: 44%;
+  background: linear-gradient(180deg, rgba(92, 76, 56, 0.9), rgba(29, 23, 19, 0.95));
+  clip-path: polygon(0 58%, 12% 46%, 21% 52%, 31% 30%, 42% 46%, 57% 24%, 74% 50%, 84% 34%, 100% 57%, 100% 100%, 0 100%);
+  opacity: 0;
+  animation: pollutionShift 8s ease-in-out infinite;
+}
+
+.hero-wind-turbine {
+  bottom: 28%;
+  width: 4px;
+  height: 64px;
+  background: rgba(237, 255, 245, 0.8);
+}
+
+.hero-wind-turbine::before,
+.hero-wind-turbine::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 30px;
+  height: 3px;
+  background: rgba(237, 255, 245, 0.8);
+  transform-origin: left center;
+  border-radius: 999px;
+  animation: turbineSpin 2.2s linear infinite;
+}
+
+.hero-wind-turbine::after {
+  transform: rotate(120deg);
+}
+
+.hero-wind-turbine-1 { left: 16%; }
+.hero-wind-turbine-2 { left: 28%; height: 52px; }
+
+.hero-factory {
+  right: 12%;
+  bottom: 22%;
+  width: 86px;
+  height: 76px;
+  background: linear-gradient(180deg, rgba(73, 73, 73, 0.88), rgba(31, 31, 31, 0.96));
+  clip-path: polygon(0 52%, 24% 52%, 24% 24%, 36% 24%, 36% 52%, 50% 52%, 50% 10%, 64% 10%, 64% 52%, 100% 52%, 100% 100%, 0 100%);
+  opacity: 0.28;
+  animation: pollutionShift 8s ease-in-out infinite;
+}
+
+.hero-smog {
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(112, 112, 112, 0.68), rgba(38,38,38,0.02));
+  opacity: 0;
+  animation: smogDrift 8s ease-in-out infinite;
+}
+
+.hero-smog-1 { right: 16%; top: 26%; width: 100px; height: 54px; }
+.hero-smog-2 { right: 4%; top: 18%; width: 74px; height: 40px; animation-delay: 0.6s; }
+.hero-smog-3 { right: 20%; top: 10%; width: 68px; height: 38px; animation-delay: 0.3s; }
+
+.dashboard-orb {
+  position: relative;
+  width: 172px;
+  height: 172px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.5), transparent 18%), linear-gradient(180deg, rgba(38,165,130,0.98), rgba(12,63,44,0.98));
+  box-shadow: inset -16px -20px 30px rgba(0,0,0,0.38), inset 12px 10px 22px rgba(174,255,228,0.12), 0 30px 60px rgba(0,0,0,0.38);
+  overflow: hidden;
+  animation: earthFloat 6s ease-in-out infinite;
+}
+
+.dashboard-orb::before {
+  content: '';
+  position: absolute;
+  inset: 16% 12% 28% 18%;
+  background: linear-gradient(135deg, rgba(208,255,232,0.9), rgba(53, 143, 98, 0.92));
+  clip-path: polygon(8% 46%, 22% 18%, 50% 12%, 72% 38%, 60% 78%, 18% 76%);
+  opacity: 0.9;
+}
+
+.dashboard-orb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 70% 30%, rgba(255,148,74,0.38), transparent 18%), radial-gradient(circle at 62% 46%, rgba(95, 95, 95, 0.35), transparent 22%);
+  animation: pollutionPulse 8s ease-in-out infinite;
+}
+
+.dashboard-float-card {
+  position: absolute;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 18px 50px rgba(0,0,0,0.24);
+  border-radius: 24px;
+  animation: floatCard 5s ease-in-out infinite;
+}
+
+.dashboard-float-card.secondary { animation-delay: 1.2s; }
+
+@keyframes earthFloat {
+  0%, 100% { transform: translateY(0px) rotateX(0deg); }
+  50% { transform: translateY(-10px) rotateX(6deg); }
+}
+
+@keyframes earthSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ringSpin {
+  from { transform: rotateX(74deg) rotateZ(18deg) rotate(0deg) scale(1.35); }
+  to { transform: rotateX(74deg) rotateZ(18deg) rotate(360deg) scale(1.35); }
+}
+
+@keyframes pollutionPulse {
+  0%, 100% { opacity: 0.12; filter: saturate(0.6); }
+  50% { opacity: 0.7; filter: saturate(1.2); }
+}
+
+@keyframes pollutionShift {
+  0%, 100% { opacity: 0.05; }
+  50% { opacity: 0.75; }
+}
+
+@keyframes smogDrift {
+  0%, 100% { transform: translateX(-4px); opacity: 0.02; }
+  50% { transform: translateX(14px); opacity: 0.75; }
+}
+
+@keyframes turbineSpin {
+  from { transform: translateX(-10%) rotate(0deg); }
+  to { transform: translateX(-10%) rotate(360deg); }
+}
+
+@keyframes sunDim {
+  0%, 100% { filter: saturate(1); opacity: 1; }
+  50% { filter: saturate(0.75); opacity: 0.74; }
+}
+
+@keyframes landBreath {
+  0%, 100% { filter: saturate(1); }
+  50% { filter: saturate(0.68) brightness(0.95); }
+}
+
+@keyframes floatCard {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@media (max-width: 768px) {
+  .card-tilt,
+  .card-tilt-reverse {
+    transform: none;
+  }
+
+  body {
+    cursor: auto;
+  }
+
+  a, button, [role='button'], input, textarea, select {
+    cursor: pointer;
+  }
+}
