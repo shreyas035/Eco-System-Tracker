@@ -1,31 +1,16 @@
-﻿from __future__ import annotations
-
 from fastapi import APIRouter
-from pydantic import BaseModel
 
-from models.recommendation_engine import engine
+router = APIRouter()
 
-router = APIRouter(prefix='/recommend', tags=['recommend'])
+@router.post("/recommend")
+def recommend(data: dict):
+    emission = data.get("emission", 0)
 
-
-class Breakdown(BaseModel):
-    travel: float
-    electricity: float
-    food: float
-
-
-class RecommendRequest(BaseModel):
-    user_id: str
-    daily_emission_kg: float
-    breakdown: Breakdown
-    transport_mode: str
-    travel_km: float
-    diet_type: str
-    history_avg_7day: float = 0
-
-
-@router.post('')
-def recommend(payload: RecommendRequest):
-    recommendations = engine.generate(payload.model_dump())
-    return {'recommendations': recommendations}
-
+    if emission > 50:
+        return {
+            "suggestion": "Reduce usage, use public transport, switch to renewable energy"
+        }
+    else:
+        return {
+            "suggestion": "Good job! Your carbon footprint is low"
+        }

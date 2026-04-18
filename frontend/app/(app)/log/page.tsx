@@ -10,7 +10,7 @@ import { FoodLogger } from '@/components/logger/FoodLogger';
 import { TravelLogger } from '@/components/logger/TravelLogger';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getRecommendations, predictEmission } from '@/lib/api';
+
 import { useAuth } from '@/lib/auth';
 import { getDateRangeLogs, getLogForDate, getUserProfile, saveDailyLogs, saveRecommendations } from '@/lib/firestore';
 import type { DailyLogDocument, ElectricityLog, FoodLog, Recommendation, TravelLog, UserProfile } from '@/types';
@@ -47,48 +47,50 @@ export default function LogPage() {
   }, [today, user]);
 
   async function syncRecommendations(nextLog: DailyLogDocument) {
-    if (!user || !profile) return;
-    setIsGeneratingCoach(true);
-    try {
-      const foodItems = nextLog.food.flatMap((food) => food.items.map((item) => item.name));
-      const transportMode = nextLog.travel.at(-1)?.mode ?? profile.transportMode;
-      const travelKm = nextLog.travel.reduce((sum, item) => sum + item.distanceKm, 0);
-      const electricityKwh = nextLog.electricity.reduce((sum, item) => sum + item.kwh, 0);
+  if (!user) return;
 
-      const prediction = await predictEmission({
-        travel_km: travelKm,
-        transport_mode: transportMode,
-        electricity_kwh: electricityKwh,
-        diet_type: profile.dietType,
-        food_items: foodItems,
-        household_size: profile.householdSize,
-      });
+  setIsGeneratingCoach(true);
 
-      const history = await getDateRangeLogs(user.uid, subDays(new Date(), 6), new Date());
-      const historyAvg = history.length
-        ? Number((history.reduce((sum, item) => sum + item.summary.totalKg, 0) / history.length).toFixed(2))
-        : nextLog.summary.totalKg;
+  try {
+    const res = await fetch("/api/recommend", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        travelKg: nextLog.summary.travelKg,
+        electricityKg: nextLog.summary.electricityKg,
+        totalKg: nextLog.summary.totalKg
+      })
+    });
 
-      const recommendationResponse = await getRecommendations({
-        user_id: user.uid,
-        daily_emission_kg: nextLog.summary.totalKg,
-        breakdown: prediction.breakdown,
-        transport_mode: transportMode,
-        travel_km: travelKm,
-        diet_type: profile.dietType,
-        history_avg_7day: historyAvg,
-      });
+    const data = await res.json();
 
-      const recommendations = recommendationResponse.recommendations as Recommendation[];
-      await saveRecommendations(user.uid, today, recommendations);
-      setTodayLog((prev) => (prev ? { ...prev, summary: { ...prev.summary, recommendations } } : prev));
-      toast.success('Carbon Coach refreshed with new reduction plans');
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Saved your log, but coach insights could not update yet');
-    } finally {
-      setIsGeneratingCoach(false);
-    }
+    const recommendations = data.recommendations || [];
+
+    await saveRecommendations(user.uid, today, recommendations);
+
+    setTodayLog((prev) =>
+      prev
+        ? {
+            ...prev,
+            summary: {
+              ...prev.summary,
+              recommendations
+            }
+          }
+        : prev
+    );
+
+    toast.success("AI suggestions updated 🚀");
+
+  } catch (err) {
+    console.error(err);
+    toast.error("AI suggestions failed");
+  } finally {
+    setIsGeneratingCoach(false);
   }
+}
 
   async function persistLog(kind: 'travel' | 'electricity' | 'food', entry: TravelLog | ElectricityLog | FoodLog, successMessage: string) {
     if (!user || !todayLog) return;

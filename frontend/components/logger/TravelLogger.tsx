@@ -11,6 +11,31 @@ import { TRANSPORT_EMISSION_FACTORS, TRANSPORT_OPTIONS } from '@/lib/emissionFac
 import type { TravelLog, TransportMode } from '@/types';
 
 export function TravelLogger({ onSave }: { onSave: (entry: TravelLog) => Promise<void> }) {
+  const [distance, setDistance] = useState(0);
+
+const handleFetchDistance = async () => {
+  try {
+    const res = await fetch("http://127.0.0.1:8000/travel", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        from: origin,
+        to: destination,
+        fuel: "petrol",
+        mileage: 15
+      })
+    });
+
+    const data = await res.json();
+
+    setDistance(data.distance_km || 0);
+
+  } catch (err) {
+    console.error("Map fetch error:", err);
+  }
+};
   const [mode, setMode] = useState<TransportMode>('petrol_car');
   const [distanceKm, setDistanceKm] = useState('');
   const [origin, setOrigin] = useState('');
@@ -78,7 +103,9 @@ export function TravelLogger({ onSave }: { onSave: (entry: TravelLog) => Promise
             <Label>Distance (km)</Label>
             <Input type="number" min="0" step="0.1" value={distanceKm} onChange={(e) => setDistanceKm(e.target.value)} placeholder="15" />
           </div>
-          <Button variant="outline" className="mt-6" onClick={fetchDistance} disabled={loading}>Fetch via Maps</Button>
+          <button onClick={handleFetchDistance}>
+            Fetch via Maps
+          </button>
         </div>
         <Button onClick={handleSubmit}>Save Travel Log</Button>
       </CardContent>

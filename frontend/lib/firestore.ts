@@ -230,15 +230,71 @@ export async function saveDailyLogs(
   recommendations: Recommendation[] = []
 ) {
   const existing = await getLogForDate(uid, date);
+
   const nextTravel = payload.travel ?? existing.travel;
   const nextElectricity = payload.electricity ?? existing.electricity;
   const nextFood = payload.food ?? existing.food;
 
-  const travelKg = nextTravel.reduce((sum, item) => sum + item.emissionKg, 0);
-  const electricityKg = nextElectricity.reduce((sum, item) => sum + item.emissionKg, 0);
+  // 🔥 NEW: CALL BACKEND APIs
+  let travelKg = 0;
+  let electricityKg = 0;
+
+  try {
+    // 🚗 TRAVEL API CALL
+    if (nextTravel.length > 0) {
+      const t = nextTravel[0]; // assuming single entry for now
+
+      const travelRes = await fetch("http://127.0.0.1:8000/travel", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          from: t.from || "Bangalore",
+          to: t.to || "Mysore",
+          fuel: t.fuel || "petrol",
+          mileage: t.mileage || 15
+        })
+      });
+
+      const travelData = await travelRes.json();
+      travelKg = travelData.emission || 0;
+
+      // update emission inside log
+      nextTravel[0].emissionKg = travelKg;
+    }
+
+    // ⚡ ELECTRICITY API CALL
+    if (nextElectricity.length > 0) {
+      const e = nextElectricity[0];
+
+      const electricityRes = await fetch("http://127.0.0.1:8000/electricity", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          units: e.units || 100
+        })
+      });
+
+      const electricityData = await electricityRes.json();
+      electricityKg = electricityData.emission || 0;
+
+      nextElectricity[0].emissionKg = electricityKg;
+    }
+
+  } catch (err) {
+    console.error("API ERROR:", err);
+  }
+
+  // 🍔 KEEP FOOD SAME (you said skip it)
   const foodKg = nextFood.reduce((sum, item) => sum + item.totalEmissionKg, 0);
+
   const totalKg = Number((travelKg + electricityKg + foodKg).toFixed(2));
+
   const { score } = calculateCarbonScore(totalKg);
+
   const summary: DailySummary = {
     totalKg,
     travelKg: Number(travelKg.toFixed(2)),

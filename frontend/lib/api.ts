@@ -5,7 +5,7 @@ const fastApi = axios.create({
 });
 
 export async function predictEmission(payload: Record<string, unknown>) {
-  const response = await axios.post('/api/predict', payload);
+  const response = await axios.post('/api/recommend', payload);
   return response.data;
 }
 

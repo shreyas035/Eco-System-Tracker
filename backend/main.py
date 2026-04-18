@@ -1,34 +1,50 @@
-﻿from __future__ import annotations
-
-from pathlib import Path
-
+﻿from fastapi import FastAPI
 from dotenv import load_dotenv
-from fastapi import FastAPI
+import os
+
+load_dotenv()
 from fastapi.middleware.cors import CORSMiddleware
 
-from models.emission_predictor import MODEL_FILE, load_model
-from routes.predict import router as predict_router
+from routes.electricity import router as electricity_router
+from routes.travel import router as travel_router
 from routes.recommend import router as recommend_router
 
-BASE_DIR = Path(__file__).resolve().parent
-load_dotenv(BASE_DIR / '.env')
-
-app = FastAPI(title='EcoTrack AI API', version='1.0.0')
+app = FastAPI(title="EcoTrack API v2")
+print("GOOGLE KEY:", os.getenv("GOOGLE_API_KEY"))
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=['*'],
+    allow_origins=["*"],
     allow_credentials=True,
-    allow_methods=['*'],
-    allow_headers=['*'],
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
-pipeline, r2_score = load_model()
+app.include_router(electricity_router)
+app.include_router(travel_router)
+app.include_router(recommend_router)
 
-app.include_router(predict_router)
+@app.get("/health")
+def health():
+    return {
+        "status": "ok",
+        "api_mode": True,
+        "ml_removed": True
+    }
+
+# ✅ NO MODEL LOADING
+
+# ✅ NEW ROUTES
+app.include_router(electricity_router)
+app.include_router(travel_router)
+
+# ✅ KEEP AI SUGGESTION ROUTE
 app.include_router(recommend_router)
 
 
 @app.get('/health')
 def health_check():
-    return {'status': 'ok', 'model_loaded': MODEL_FILE.exists(), 'r2_score': round(r2_score, 4)}
-
+    return {
+        'status': 'ok',
+        'ml_removed': True,
+        'api_based': True
+    }
